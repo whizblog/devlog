@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPosts } from '../lib/content.js';
+const posts = await getPosts();
+const names = [...new Set(posts.map((p) => p.metadata.series).filter(Boolean))];
+---
+
+<Layout title="Series">
+  <section class="hero">
+    <span class="eyebrow">One idea, several chapters</span>
+    <h1>Follow the thread.</h1>
+    <p>
+      Collected articles to read in order, from the first decision to the final
+      deployment.
+    </p>
+  </section>
+  {names.map((name) => (
+    <section class="series-card">
+      <h2>{name}</h2>
+      <ol>
+        {posts
+          .filter((p) => p.metadata.series === name)
+          .sort((a, b) => a.metadata.order - b.metadata.order)
+          .map((post) => (
+            <li>
+              <a href={`/posts/${post.slug}/`}>{post.title}</a>{' '}
+              <span class="meta">/ {post.metadata.minutes} min</span>
+            </li>
+          ))}
+      </ol>
+    </section>
+  ))}
+  {!names.length && (
+    <p class="empty">
+      Add series and order fields to your post metadata to begin a series.
+    </p>
+  )}
+</Layout>

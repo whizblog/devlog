@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "devlog-content-boundary",
+    "title": "01 / Draw the content boundary",
+    "summary": "Keep the words portable and the rendering replaceable.",
+    "content": "## Content is an interface\n\nIn this series we build a headless publication. The first decision is where the writing ends and the website begins.\n\nWhiz stores Markdown and metadata. Our frontend owns the routes, layout, and rendering.\n\n```js\nconst response = await fetch('https://api.whiz.pub/v1/posts?status=published', {\n  headers: { Authorization: `Bearer ${process.env.WHIZ_API_KEY}` }\n});\nconst { posts, total } = await response.json();\n```\n\nRun authenticated calls on the server or during the build. The list endpoint returns summaries; fetch each selected slug to retrieve its Markdown body.\n\n## Make failure visible\n\nAn API outage should fail a deployment rather than silently replacing live articles with fixture content.",
+    "status": "published",
+    "post_type": "post",
+    "pinned": false,
+    "featured_image": "",
+    "date": "2026-11-26T10:00:00Z",
+    "tags": ["starter-devlog", "architecture", "headless"],
+    "metadata": {
+      "starter": "devlog",
+      "series": "Building in public",
+      "order": 1,
+      "minutes": 4
+    }
+  },
+  {
+    "slug": "devlog-metadata",
+    "title": "02 / Give the writing a little structure",
+    "summary": "Use metadata to turn individual articles into a navigable series.",
+    "content": "## A small schema goes a long way\n\nThe article body remains Markdown. Its place in the series belongs in metadata:\n\n```json\n{\n  \"starter\": \"devlog\",\n  \"series\": \"Building in public\",\n  \"order\": 2,\n  \"minutes\": 3\n}\n```\n\nThe frontend groups articles by series and sorts by order. Whiz stores the fields; the site gives them meaning.\n\n## Keep it boring\n\nValidate the fields you rely on. Use stable slugs for links. Leave large artifacts in object storage and link to them from your writing.",
+    "status": "published",
+    "post_type": "post",
+    "pinned": false,
+    "featured_image": "",
+    "date": "2026-11-27T10:00:00Z",
+    "tags": ["starter-devlog", "metadata", "headless"],
+    "metadata": {
+      "starter": "devlog",
+      "series": "Building in public",
+      "order": 2,
+      "minutes": 3
+    }
+  },
+  {
+    "slug": "devlog-shipping",
+    "title": "03 / Ship the smallest useful version",
+    "summary": "A static build is a useful boundary between authoring and reading.",
+    "content": "## Publish, build, deploy\n\nThe first version needs only three steps:\n\n1. Publish an article through the Whiz editor, API, CLI, or MCP.\n2. Build the frontend with its API key stored as a build secret.\n3. Deploy the generated files to your static host.\n\n```bash\nnpm ci\nWHIZ_SOURCE=api npm run build\n```\n\n## Refresh deliberately\n\nThis starter updates on rebuild. A signed Whiz content webhook can trigger a deployment through your host's build hook. Verify the signature and timestamp, deduplicate deliveries, and keep the build-hook URL secret.\n\nYour custom frontend supplies its own feed and sitemap.",
+    "status": "published",
+    "post_type": "post",
+    "pinned": false,
+    "featured_image": "",
+    "date": "2026-11-28T10:00:00Z",
+    "tags": ["starter-devlog", "deployment"],
+    "metadata": {
+      "starter": "devlog",
+      "series": "Building in public",
+      "order": 3,
+      "minutes": 3
+    }
+  }
+]
