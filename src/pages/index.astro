@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { withBase } from '../lib/paths.js';
 import Entry from '../components/Entry.astro';
 import { getPosts } from '../lib/content.js';
 const posts = await getPosts();
@@ -7,20 +8,34 @@ const posts = await getPosts();
 
 <Layout>
   <section class="hero">
-    <span class="eyebrow">Engineering / experiments / things shipped</span>
-    <h1>
-      Build something.<span class="intro-line">Write it down.</span>
-    </h1>
-    <p>
-      The decisions behind the code. Essays, experiments, and a running account
-      of building a headless publication.
-    </p>
-    <div class="summary">
-      <span>{posts.length} entries</span>
-      <span>Markdown → Whiz → Devlog</span>
+    <div class="hero-copy">
+      <span class="eyebrow">Engineering / experiments / things shipped</span>
+      <h1>
+        Build something.<span class="intro-line">Write it down.</span>
+      </h1>
+      <p>
+        The decisions behind the code. Essays, experiments, and a running
+        account of building a headless publication.
+      </p>
+      <div class="summary">
+        <span>{posts.length} entries</span>
+        <span>Markdown → Whiz → Devlog</span>
+      </div>
     </div>
+    <aside class="series-preview">
+      <span class="label">./current-thread</span>
+      <h2>Building in public</h2>
+      <p>
+        From the content boundary to a published frontend. Follow the decisions,
+        one chapter at a time.
+      </p>
+      <a href={withBase('/series/')}>Explore the series</a>
+      <div class="terminal-line">
+        <span aria-hidden="true">$</span> Markdown + metadata
+      </div>
+    </aside>
   </section>
-  <section aria-label="Latest writing">
+  <section class="entries" aria-label="Latest writing">
     {posts.length ? (
       posts.map((post) => <Entry post={post} />)
     ) : (
