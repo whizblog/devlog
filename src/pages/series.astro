@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../lib/paths.js';
 import Layout from '../layouts/Layout.astro';
 import { getPosts } from '../lib/content.js';
 const posts = await getPosts();
@@ -23,7 +24,7 @@ const names = [...new Set(posts.map((p) => p.metadata.series).filter(Boolean))];
           .sort((a, b) => a.metadata.order - b.metadata.order)
           .map((post) => (
             <li>
-              <a href={`/posts/${post.slug}/`}>{post.title}</a>{' '}
+              <a href={withBase(`/posts/${post.slug}/`)}>{post.title}</a>{' '}
               <span class="meta">/ {post.metadata.minutes} min</span>
             </li>
           ))}
