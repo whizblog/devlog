@@ -1,48 +1,65 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { withBase } from '../lib/paths.js';
-import Entry from '../components/Entry.astro';
 import { getPosts } from '../lib/content.js';
+import { withBase } from '../lib/paths.js';
+import { renderMarkdown } from '../../lib/markdown.mjs';
 const posts = await getPosts();
 ---
 
 <Layout>
-  <section class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow">Engineering / experiments / things shipped</span>
-      <h1>
-        Build something.<span class="intro-line">Write it down.</span>
-      </h1>
-      <p>
-        The decisions behind the code. Essays, experiments, and a running
-        account of building a headless publication.
+  <div class="log-workspace">
+    <aside class="log-files">
+      <h1>Engineering log</h1>
+      <label>
+        Filter entries
+        <input
+          id="log-search"
+          type="search"
+          placeholder="Search notes & code"
+        />
+      </label>
+      <nav aria-label="Log files">
+        {posts.map((p) => (
+          <a href={withBase('/posts/' + p.slug + '/')} data-log-link={p.slug}>
+            <span>{p.metadata.series || 'Notes'}</span>
+            <strong>{p.title}</strong>
+            <small>{p.metadata.minutes || 3} min</small>
+          </a>
+        ))}
+      </nav>
+      <p id="log-empty" hidden>
+        No matching entries.
       </p>
-      <div class="summary">
-        <span>{posts.length} entries</span>
-        <span>Markdown → Whiz → Devlog</span>
-      </div>
-    </div>
-    <aside class="series-preview">
-      <span class="label">./current-thread</span>
-      <h2>Building in public</h2>
-      <p>
-        From the content boundary to a published frontend. Follow the decisions,
-        one chapter at a time.
-      </p>
-      <a href={withBase('/series/')}>Explore the series</a>
-      <div class="terminal-line">
-        <span aria-hidden="true">$</span> Markdown + metadata
-      </div>
     </aside>
-  </section>
-  <section class="entries" aria-label="Latest writing">
-    {posts.length ? (
-      posts.map((post) => <Entry post={post} />)
-    ) : (
-      <p class="empty">
-        No published entries yet. Publish a post with this starter's tag and
-        metadata, then rebuild.
-      </p>
-    )}
-  </section>
+    <section class="log-editor">
+      <div class="editor-tabs" role="group" aria-label="Rendering">
+        <button data-render="rendered" aria-pressed="true">
+          Rendered
+        </button>
+        <button data-render="source" aria-pressed="false">
+          Markdown source
+        </button>
+        <button id="copy-log">Copy source</button>
+        <span id="log-copy-status" role="status"></span>
+      </div>
+      {posts.map((p) => (
+        <article data-log-panel={p.slug}>
+          <div class="log-file-path">notes / {p.slug}.md</div>
+          <h2>{p.title}</h2>
+          <div
+            data-rendered
+            class="prose"
+            set:html={renderMarkdown(p.content)}
+          />
+          <pre data-source hidden><code>{p.content}</code></pre>
+          <a href={withBase('/posts/' + p.slug + '/')}>Entry permalink</a>
+        </article>
+      ))}
+    </section>
+  </div>
+  <script
+    is:inline
+    type="module"
+    src={withBase('/workspace.js?v=task2')}
+  ></script>
 </Layout>
